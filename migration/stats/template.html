@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta http-equiv=refresh content=300><title>Studio · 访问统计</title>
+<style>
+body{background:#f3f5f7;color:#172733;font:15px/1.6 system-ui,"Microsoft YaHei";max-width:880px;margin:4vh auto;padding:0 16px}header,nav,section,article{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{font-weight:700;letter-spacing:2px}small,footer{color:#536675;font-size:13px;letter-spacing:0}a,button{font:inherit;border:0;background:white;padding:8px 14px;border-radius:9px;cursor:pointer;color:inherit;text-decoration:none}a,.on{background:#153742;color:white}section,main{margin:16px 0;padding:22px;background:white;border-radius:18px}section{background:#153742;color:white;justify-content:space-around}strong{font-size:34px;display:block}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 3px;border-bottom:1px solid #edf0f2}th:first-child,td:first-child{text-align:left;width:59%}i{display:block;height:5px;border-radius:5px;background:#36ae99;margin:6px 0}article div{flex:1;text-align:center;font-size:12px}article i{width:55%;margin:5px auto}article{align-items:end;flex-wrap:nowrap}h2{font-size:16px}@media(max-width:530px){main{padding:12px}body,button,a{font-size:13px}button,a{padding:7px}article{gap:2px}th:first-child,td:first-child{width:46%}}
+</style>
+<header>STUDIO / 访问统计 <small id=stamp></small></header>
+<h1>应用访问概览</h1><nav><div><button>今天</button> <button>昨天</button> <button>近 7 天</button></div><a href=/detail.html target=_blank rel=noopener>GoAccess 明细 ↗</a></nav>
+<section></section><main><table><thead><tr><th>应用入口<th>请求次数<th>独立 IP</thead><tbody></tbody></table>
+<h2>近 7 天 · 入口请求趋势</h2><article></article></main>
+<footer>每 5 分钟更新 · 北京时间 · “—” 表示没有匹配记录。<br>仅计入口页面 GET 200 / 304，排除服务器自身，可能含机器人。独立 IP 跨应用去重，不能代表人数。GoAccess 明细按近 7 天统计，访客口径与独立 IP 不同。</footer>
+<script>
+const d=__DATA__,q=s=>document.querySelector(s),buttons=[...document.querySelectorAll('button')];
+q('#stamp').textContent='更新于 '+d.time;
+function show(n){location.hash=['today','yesterday','week'][n];buttons.forEach((b,i)=>b.className=i===n?'on':'');
+let [total,...rows]=d.periods[n],max=Math.max(1,...rows.map(r=>r[0]));
+q('section').innerHTML='<div>入口请求<strong>'+total[0]+'</strong></div><div>独立 IP<strong>'+total[1]+'</strong></div>';
+q('tbody').innerHTML=rows.map(([v,u],i)=>'<tr><td>'+d.names[i]+'<i style="width:'+100*v/max+'%"></i><td>'+v+'<td>'+u+'</tr>').join('')}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));show(({yesterday:1,week:2})[location.hash.slice(1)]||0);
+q('article').innerHTML=d.trend.map(([t,v])=>'<div>'+(v??'—')+'<i style="height:'+(2+60*v/Math.max(1,...d.trend.map(r=>r[1])))+'px"></i>'+t+'</div>').join('')
+</script></html>

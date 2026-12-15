@@ -1,0 +1,23 @@
+server {
+    listen 80 default_server;
+    server_name studio.example.com;
+    root /srv/architecture-library/current/www;
+    index index.html;
+    charset utf-8;
+    absolute_redirect off;
+
+    add_header X-Content-Type-Options nosniff always;
+
+    include /etc/nginx/snippets/studio-umami.conf;
+    # /moyu/ uses a static placeholder only.
+    include /etc/nginx/snippets/archbrief.conf;
+    include /etc/nginx/snippets/studio-calendar.conf;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ (^|/)\. {
+        return 404;
+    }
+}

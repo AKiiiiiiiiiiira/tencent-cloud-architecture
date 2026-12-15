@@ -1,0 +1,15 @@
+[Unit]
+Description=Studio private GoAccess reports
+[Service]
+Type=oneshot
+User=studio-stats
+SupplementaryGroups=adm
+ReadWritePaths=/srv/studio-stats
+ExecStart=/usr/bin/python3 /opt/studio-stats/report.py
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+MemoryMax=192M
+Nice=10

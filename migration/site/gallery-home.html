@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDIO HUB · 建筑设计工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1680px;padding:18px;color:#191919;font:14px Arial,"Microsoft YaHei",sans-serif;--fog:#f5f5f5;--gap:clamp(12px,1.25vw,22px)}
+a,button{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #3877aa;outline-offset:2px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header,.row,.pair,.top{display:flex;align-items:center;gap:12px}
+header,.row,.top{justify-content:space-between}
+header{padding:0 9px 17px}
+strong{font-size:22px;letter-spacing:-1px;font-weight:900}
+.brand{color:#666;border-left:1px solid #ccc;padding-left:13px}
+main{display:grid;grid-template-columns:78px 1fr clamp(310px,26vw,394px);gap:0}
+nav{background:#111;color:white;border-radius:23px 0 0 23px;display:flex;align-items:center;flex-direction:column;gap:6px;padding:24px 0}
+.logo{width:44px;height:44px;margin-bottom:23px}
+nav button{display:grid;justify-items:center;gap:5px;width:calc(100% - 8px);margin-left:8px;padding:12px 8px 12px 0;font-size:12px;border-radius:32px 0 0 32px;transition:.2s}
+nav button.hot,nav button.current{background:var(--fog);color:#111}
+nav:has(.hot) .current:not(.hot){background:transparent;color:white}
+section,aside{background:var(--fog);padding:clamp(17px,1.8vw,30px);border-radius:0 23px 23px 0}
+aside{margin-left:var(--gap);border-radius:23px;display:flex;flex-direction:column;padding:20px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:21px;letter-spacing:-.6px}
+.top{height:34px;margin-bottom:18px}
+.switch{background:#e9e9e9;display:flex;padding:3px;border-radius:10px}
+.switch button,.icon{display:grid;place-items:center;border-radius:8px;width:34px;height:28px}
+.switch svg,.icon svg{width:17px}
+.switch [aria-pressed=true],.icon:hover{background:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.card{background:white;padding:8px;border-radius:16px;transition:.24s;min-width:0}
+.cover{overflow:hidden;border-radius:11px;aspect-ratio:1.08;position:relative}
+.cover:before{content:"";position:absolute;width:300%;height:216%;left:calc(-100% * var(--x));top:calc(-108% * var(--y) - 5%);background:url(studio.png) center/100% 100%;transition:transform .42s;transform-origin:calc((var(--x) + .5)*100%/3) calc((var(--y) + .5)*50%)}
+.caption{padding:14px 6px 9px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+h3{font-size:clamp(15px,1.18vw,20px)}
+p{font-size:12px;color:#696969;margin-top:6px;line-height:1.5}
+.arrow{border-radius:50%;width:30px;height:30px;display:grid;place-items:center;background:var(--fog);flex:none;transition:.25s}
+.arrow svg{width:17px}
+.hot.card{transform:translateY(-3px);box-shadow:0 8px 19px #0001}
+.hot .cover:before{transform:scale(1.035)}
+.hot .arrow{color:white;background:#111;transform:rotate(45deg)}
+a:active,button:active{scale:.975}
+.list{grid-template-columns:1fr;gap:9px}
+.list .card{display:flex;align-items:center;gap:12px}
+.list .cover{width:72px;aspect-ratio:1}
+.list .cover:before{height:200%;top:calc(-100% * var(--y))}
+.list .caption{flex:1;padding:0 10px 0 0}
+small{color:#606060;font-size:12px}
+#today{background:white;padding:7px 13px;border-radius:10px;font-size:13px}
+#today:hover,.full:hover{background:#343434;color:white}
+.month{background:white;border-radius:16px;padding:12px 8px}
+.week,#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.week{color:#777;font-size:12px;margin:12px 0 6px}
+#days button{height:clamp(33px,2.7vw,43px);position:relative;display:grid;place-items:center;font-size:13px}
+#days span{width:29px;line-height:29px;border-radius:50%}
+.off{color:#aaa}
+#days button:hover span{background:#eee}
+#days button[aria-current=date] span{box-shadow:inset 0 0 0 1px #555}
+#days button[aria-pressed=true] span{background:#151515;color:white}
+
+.agenda{margin:22px 0 13px;gap:4px}
+#events{flex:1}
+.event{display:flex;align-items:center;gap:13px;margin-bottom:10px;font-size:13px;animation:enter .25s ease-out}
+.event b{flex:1;padding:16px 13px;border-radius:11px;font-weight:500}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}}
+.full{display:flex;align-items:center;justify-content:space-between;background:#111;color:white;border-radius:13px;padding:14px 17px;margin-top:16px}
+.full svg{transition:.2s}
+.full:hover svg{transform:translate(2px,-2px)}
+@media(max-width:1150px){.grid:not(.list){grid-template-columns:repeat(2,1fr)}aside{align-self:start;position:sticky;top:12px}}
+@media(max-width:925px){main{grid-template-columns:1fr 304px}nav{grid-column:1/-1;flex-direction:row;justify-content:space-around;border-radius:17px;margin-bottom:12px;padding:6px}nav button{width:auto;margin:0;flex:1;border-radius:13px;padding:7px}.logo{display:none}section{border-radius:20px}aside{padding:15px}}
+@media(max-width:730px){body{padding:10px}main{display:block}header{padding:5px 3px 15px;font-size:12px}.brand{display:none}strong{font-size:18px}section{padding:12px}.top{margin:5px 2px 12px}h1,h2{font-size:18px}aside{margin:12px 0 0;position:static}.grid:not(.list){gap:8px}.card{padding:5px}.caption{padding:10px 4px}.grid:not(.list) .arrow{display:none}h3{font-size:14px}p{font-size:11px}#days button{height:42px}.icon{height:36px}nav{position:sticky;top:4px;z-index:1}aside{scroll-margin-top:82px}}
+@media(prefers-reduced-motion:reduce){*,:before{transition:none!important;animation:none!important}}
+@media(min-width:1151px) and (max-height:810px){
+body{padding:10px}header{padding-bottom:10px}section,aside{padding:16px}.top{margin-bottom:10px}.caption{padding:9px 5px 5px}.agenda{margin:12px 0}.event b{padding:12px}.full{margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.card:nth-child(-n+2) .cover:before,.card:nth-child(4) .cover:before{background-image:url(studio-v2.png)}
+.grid:not(.list) .card:nth-child(-n+2) .cover:before{height:200%;top:0}
+[hidden]{display:none!important}
+section,aside{min-width:0}
+#apps.open>.top,#apps.open>.grid{display:none}
+#apps.open{padding:15px}
+#panel .top{margin:0 3px 12px}
+#panel h2{font-size:17px}
+#back,#external,#refresh{border-radius:9px;background:white;padding:8px 10px;font-size:12px}
+#back:hover,#external:hover,#refresh:hover{background:#222;color:white}
+iframe{display:block;width:100%;height:max(570px,calc(100dvh - 162px));border:0;border-radius:14px;background:white}
+#schedule{padding:16px;background:white;border-radius:14px;min-height:380px}
+#schedule h3{padding:8px 0 17px}
+.entry{display:block;text-align:left;background:#e1edf1;padding:14px;border-radius:12px;margin:9px 0;width:100%;overflow-wrap:anywhere;transition:.2s}
+.entry:nth-of-type(even){background:#faebd3}
+.entry:hover{box-shadow:inset 0 0 0 1px #666}
+.entry small{display:block;margin-top:6px}
+.entry p{white-space:pre-line;font-size:14px;color:#303030}
+.entry.chosen{box-shadow:inset 0 0 0 2px #222}
+#events h3{font-size:13px;margin-top:18px}
+#events{overflow-wrap:anywhere}
+#refresh{padding:6px}
+#panel{animation:enter .22s}
+@media(max-width:730px){#apps.open{padding:9px}#panel h2{font-size:14px}#panel .pair{gap:6px}#panel .top{gap:2px}#external,#back{padding:7px}iframe{height:calc(100dvh - 160px)}}
+main[data-view]:not([data-view="home"]){grid-template-columns:78px minmax(0,1fr)}
+.card{text-align:left}
+#planner{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:15px;align-items:start}
+#planner .month{padding:18px}
+#planner #days button{height:clamp(60px,8vh,95px);border-radius:10px}
+#planner #days button:hover{background:#f3f3f3}
+#planner #days button[aria-pressed=true]{background:#e7edf1}
+#planner .entry{scroll-margin-top:100px}
+#planner .agenda{margin:0 0 16px;flex-wrap:wrap}
+#planner #today{background:#eee}
+#planner .icon:hover{background:#eee}
+@media(max-width:925px){
+ main[data-view]:not([data-view="home"]){grid-template-columns:minmax(0,1fr)}
+ #planner{grid-template-columns:1fr}
+ #planner #days button{height:44px}
+ #planner .month{padding:10px 5px}
+ #schedule{min-height:0;padding:12px}
+}
+
+.week{font-size:15px;font-weight:600;color:#525960}
+#days{grid-template-columns:repeat(7,minmax(0,1fr))}
+#days button{font-size:16px;font-weight:600}
+#days .schedule-bar{display:block;position:absolute;bottom:0;width:80%;height:6px;font-size:0;background:#166dc0;border-radius:3px}
+#days .schedule-bar.teal{background:#087768}
+#planner #days{gap:2px;background:#e9edf1;border:1px solid #e9edf1}
+#planner #days button{background:white;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:4px;gap:3px;font-size:19px;height:auto;min-height:clamp(94px,11vh,125px);border-radius:2px}
+#planner #days button[aria-pressed=true]{background:#edf6ff;box-shadow:inset 0 0 0 2px #1867a3}
+#planner #days .schedule-bar{position:static;width:100%;height:auto;background:#dceeff;border-left:4px solid #166dc0;color:#123f72;font-size:16px;line-height:1.35;font-weight:600;text-wrap:balance;text-align:left;padding:5px 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#planner #days .schedule-bar.teal{background:#d6f2eb;border-color:#087768;color:#104e49}
+#planner .entry,#planner #months,#planner h3{font-size:18px}
+#planner .entry p,#planner .entry small{font-size:16px;line-height:1.65}
+@media(max-width:1250px){
+ #planner #days button{align-items:center;min-height:64px;padding:3px 1px;font-size:17px}
+ #planner #days .schedule-bar{font-size:0;text-align:center;padding:4px 0;border-left-width:3px}
+ #planner #days .schedule-bar:before{content:attr(data-short);display:block;font-size:15px;max-width:4em;margin:auto;line-height:1.3;max-height:2.6em;overflow:hidden}
+}
+@media(max-width:580px){#planner #days .schedule-bar:before{max-width:2em;font-size:14px}}
+
+.portrait{display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;object-fit:cover;border-radius:50%;margin-right:8px;background:#fff;color:#21456a;font:600 15px/1 Arial}
+.entry .portrait{float:left;margin-bottom:5px}
+.entry p{clear:both}
+#calendar .schedule-bar .portrait{display:none}
+#planner #days .schedule-bar{display:flex;align-items:center}
+#planner #days .schedule-bar .portrait{flex:none;width:23px;height:23px;margin-right:4px}
+#planner .bar-label{font:inherit;line-height:1.3;min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1250px){
+ #planner #days .schedule-bar{flex-direction:column;gap:3px}
+ #planner #days .schedule-bar .portrait{margin:0;width:20px;height:20px}
+ #planner #days .schedule-bar:before{display:none}
+ #planner .bar-label{display:none}
+ #planner #days .schedule-bar:after{content:attr(data-short);font-size:15px;line-height:1.3;max-width:4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media(max-width:580px){#planner #days .schedule-bar:after{max-width:2em;font-size:14px}}
+#notice-tip{position:fixed;z-index:1000;background:white;border:1px solid #dae1ea;box-shadow:0 8px 36px #152d492b;border-radius:16px;padding:18px;width:min(420px,94vw);max-height:85vh;overflow:auto;overflow-wrap:anywhere;pointer-events:none;color:#192333;font-size:16px}
+#notice-tip article+article{margin-top:14px;border-top:1px solid #ddd;padding-top:12px}
+#notice-tip b,#notice-tip small{display:block;margin-top:8px}
+#notice-tip small{color:#486076;font-size:14px}
+#notice-tip p{white-space:pre-wrap;line-height:1.65;font-size:15px;margin:8px 0 0;color:#263547}
+</style>
+<header><div class="pair"><strong>STUDIO HUB</strong><span class="brand">建筑设计工作台</span></div><time></time></header>
+<main>
+<nav aria-label="工作台导航"><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="white" stroke="none"/><path d="M10 31V17L22 10L34 17V31H28V20L22 17V31H16V21" stroke="#111" stroke-width="3"/></svg></nav>
+<section id="apps"><div class="top"><h1>工作应用</h1><div class="switch"></div></div><div class="grid"></div><div id="panel" hidden><div class="top"><div class="pair"><button id="back">‹ 首页</button><h2></h2></div><a id="external" target="_blank" rel="noopener">独立打开 ↗</a></div><div id="frames"></div><div id="planner" hidden><div id="schedule"><div id="controls"></div><div id="notices"></div></div></div></div></section>
+<aside id="calendar"><div class="top"><h2>Studio 日历</h2><button id="today">今天</button></div>
+<div class="month"><div class="row" id="months"></div><div class="week"></div><div id="days"></div></div>
+<div class="row agenda"><b id="date"></b><small><button id="refresh">同步中</button></small><div class="pair" id="step"></div></div>
+<div id="events" aria-live="polite"></div>
+<button class="full">查看完整日历</button></aside>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const paths=[
+'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'M3 5h5v15H3z M8 5h5v15H8z M14 5l4-1 4 15-4 1z',
+'M3 4h15v15a2 2 0 0 0 4 0V8h-4 M20 21H5a2 2 0 0 1-2-2z M7 8h7v4H7z M7 16h7',
+'M3 5h18v16H3z M3 10h18 M7 3v4 M17 3v4 M8 15h3',
+'M2 12C7 5 14 5 18 12L22 8V16L18 12C14 19 7 19 2 12Z M7 12h.4',
+'M3 5h18M3 12h18M3 19h18','M5 19L19 5M6 5h13v13','M15 6l-6 6 6 6','M9 6l6 6-6 6']
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
+const base='/'
+const apps=[
+['建筑分析图参考库','按类型、风格或项目找图','library','图库'],
+['建筑设计情报中心','招标、竞赛与建筑动态','brief','情报'],
+['Studio 日历','查看部门公开日程','studio-calendar','日历'],
+['项目日历','筹备中 · 项目节点与进度'],
+['摸鱼工位','暂未启用','moyu','摸鱼'],
+['更多应用','敬请期待']]
+$('nav').innerHTML+='<button class="current" aria-pressed="true" data-app="home">'+icon(0)+'首页</button>'
+apps.forEach(([name,desc,url,label],i)=>{
+ const attrs=url?' data-app="'+i+'"':''
+ const tag=url?'button':'div'
+ $('.grid').innerHTML+='<'+tag+attrs+' class="card"><div class="cover" style="--x:'+i%3+';--y:'+Math.floor(i/3)+'"></div><div class="caption"><div><h3>'+name+'</h3><p>'+desc+'</p></div>'+(url?'<span class="arrow">'+icon(6)+'</span>':'')+'</div></'+tag+'>'
+ if(url)$('nav').innerHTML+='<button aria-pressed="false" data-app="'+i+'">'+icon(i===4?4:i+1)+label+'</button>'
+})
+document.querySelectorAll('[data-app]').forEach(el=>{
+ const sync=on=>document.querySelectorAll('[data-app="'+el.dataset.app+'"]').forEach(a=>a.classList.toggle('hot',on))
+ el.onpointerenter=e=>{if(e.pointerType==='mouse')sync(true)}
+ el.onpointerleave=el.onblur=()=>sync(false)
+ el.onfocus=()=>sync(true)
+})
+const button=(id,label,action)=>{
+ const b=document.createElement('button')
+ b.innerHTML=icon(id);b.title=label;b.setAttribute('aria-label',label);b.onclick=action;b.className='icon';return b
+}
+function layout(mode){
+ $('.grid').classList.toggle('list',mode===1)
+ Array.from($('.switch').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+ try{localStorage.setItem('hub-v02-view',mode)}catch{}
+}
+$('.switch').append(button(0,'卡片视图',()=>layout(0)),button(5,'列表视图',()=>layout(1)))
+let view=0
+try{view=Number(localStorage.getItem('hub-v02-view'))===1?1:0}catch{}
+layout(view)
+const iso=d=>d.toISOString().slice(0,10)
+const today=()=>new Date(iso(new Date(Date.now()+28800000))+'T00:00:00Z')
+const add=(d,n)=>new Date(+d+n*86400000)
+const weekday=d=>'星期'+'日一二三四五六'[d.getUTCDay()]
+const mm=d=>(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日'
+let selected=today()
+const records=new Map()
+let active='home',status='正在同步公开日程…',busy=false
+function show(id){
+ dismiss()
+ document.querySelector('main').dataset.view=id
+ active=id
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('current',b.dataset.app===id)
+  b.setAttribute('aria-pressed',b.dataset.app===id)
+  b.classList.remove('hot')
+ })
+ document.querySelectorAll('.card').forEach(b=>b.classList.remove('hot'))
+ $('#apps').classList.toggle('open',id!=='home')
+ $('#panel').hidden=id==='home'
+ $('#calendar').hidden=id!=='home'
+ $('#planner').hidden=id!=='2'
+ if(id==='2'){
+  $('#planner').prepend($('.month'))
+  $('#controls').append($('.agenda'))
+  $('.agenda').insertBefore($('#today'),$('#step'))
+ }else{
+  $('#calendar .top').append($('#today'))
+  $('#events').before($('.month'),$('.agenda'))
+ }
+ document.querySelectorAll('iframe').forEach(f=>f.hidden=f.dataset.id!==id)
+ if(id!=='home'){
+  $('#panel h2').textContent=apps[id][0]
+  const url=base+apps[id][2]+'/'
+  $('#external').href=url
+  if(id==='2')drawEvents()
+  else if(!document.querySelector('iframe[data-id="'+id+'"]')){
+   const frame=document.createElement('iframe')
+   frame.title=apps[id][0];frame.dataset.id=id;frame.src=url
+   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock')
+   frame.allowFullscreen=true
+   $('#frames').append(frame)
+  }
+ }
+ if(window.scrollY>0)window.scrollTo(0,0)
+ if(id!=='home')$('#back').focus({preventScroll:true})
+}
+$('.full').onclick=()=>show('2')
+document.querySelectorAll('nav button,.card[data-app]').forEach(b=>b.onclick=()=>show(b.dataset.app))
+$('#back').onclick=()=>show('home')
+function textNode(tag,value){
+ const el=document.createElement(tag);el.textContent=value;return el
+}
+const tip=document.createElement('div')
+tip.id='notice-tip'
+tip.setAttribute('role','tooltip')
+tip.hidden=true
+document.body.append(tip)
+function portrait(e){
+ const photo=typeof e.avatar==='string'&&e.avatar.startsWith('data:image/jpeg;base64,')
+ const a=document.createElement(photo?'img':'i')
+ a.className='portrait'
+ a.setAttribute('aria-hidden','true')
+ if(photo){a.src=e.avatar;a.alt=''}
+ else a.textContent=Array.from(e.publisher||'')[0]||'·'
+ return a
+}
+function dismiss(){tip.hidden=true}
+window.addEventListener('wheel',dismiss,{passive:true})
+window.addEventListener('resize',dismiss)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
+function attachDetails(el,rows){
+ function display(){
+  tip.replaceChildren()
+  for(const e of rows){
+   const card=document.createElement('article')
+   card.append(portrait(e),e.publisher,textNode('b',e.title),textNode('small',e.date+(e.deadline?' · 截止 '+e.deadline:'')),textNode('p',e.details))
+   tip.append(card)
+  }
+  tip.hidden=false
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight
+  const right=r.right+w+16<innerWidth,left=r.left>w+16
+  tip.style.left=(right?r.right+8:left?r.left-w-8:Math.max(6,Math.min(r.left,innerWidth-w-6)))+'px'
+  const y=right||left?r.top:r.bottom+h+16<innerHeight?r.bottom+8:r.top-h-8
+  tip.style.top=Math.max(6,Math.min(y,innerHeight-h-6))+'px'
+ }
+ el.onpointerenter=e=>{if(e.pointerType==='mouse')display()}
+ el.onpointerleave=dismiss
+ el.onfocus=()=>{if(el.matches(':focus-visible'))display()}
+ el.onblur=dismiss
+ el.addEventListener('click',dismiss)
+}
+function drawEvents(){
+ const key=iso(selected),side=$('#events'),list=$('#notices')
+ const dates=[...records.keys()].sort()
+ function item(e,full){
+  const el=document.createElement('button')
+  el.className='entry'+(full&&key===e.date?' chosen':'')
+  el.append(portrait(e))
+  attachDetails(el,[e])
+  el.append(textNode('b',(full||key!==e.date?e.date.slice(5).replace('-','月')+'日　':'')+e.title))
+  el.append(textNode('small',e.publisher+(e.deadline?' · 截止 '+e.deadline:'')))
+  if(full&&e.details)el.append(textNode('p',e.details))
+  el.onclick=()=>{
+   render(new Date(e.date+'T00:00:00Z'))
+   if(!full&&active!=='2')show('2')
+   const chosen=$('#schedule .chosen')
+   if(chosen){
+    chosen.focus({preventScroll:true})
+    if(innerWidth<=925)chosen.scrollIntoView({block:'center'})
+   }
+  }
+  return el
+ }
+ side.replaceChildren()
+ const rows=records.get(key)||[]
+ if(!rows.length)side.append(textNode('p',status||'当天暂无公开安排'))
+ rows.forEach(e=>side.append(item(e,false)))
+ const next=dates.find(s=>s>key)
+ if(next&&!rows.length)side.append(textNode('h3','下一次安排'),item(records.get(next)[0],false))
+ if(active!=='2')return
+ $('#external').href=base+'studio-calendar/?date='+key
+ list.replaceChildren(textNode('h3',selected.getUTCFullYear()+' 年 '+(selected.getUTCMonth()+1)+' 月 · 公开日程'))
+ const month=dates.filter(s=>s.slice(0,7)===key.slice(0,7))
+ if(!month.length)list.append(textNode('p',status||'本月暂无公开安排'))
+ for(const s of month)for(const e of records.get(s))list.append(item(e,true))
+}
+async function syncCalendar(){
+ if(busy)return
+ busy=true
+ const btn=$('#refresh')
+ btn.textContent='同步中'
+ try{
+  const reply=await fetch('/studio-calendar/api/events',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(14000)})
+  if(!reply.ok)throw Error()
+  const data=await reply.json()
+  if(!Array.isArray(data))throw Error()
+  records.clear()
+  for(const row of data){
+   if(!records.has(row.date))records.set(row.date,[])
+   records.get(row.date).push(row)
+  }
+  status=''
+  btn.textContent='已同步 ↻'
+  btn.title='上次同步 '+new Date().toLocaleTimeString()+'，点击刷新'
+ }catch{
+  records.clear()
+  status='暂时无法同步公开日程'
+  btn.textContent='重试 ↻'
+ }
+ busy=false
+ render(selected,document.activeElement?.parentElement===$('#days'))
+}
+$('#refresh').onclick=syncCalendar
+$('.week').innerHTML=Array.from('一二三四五六日',x=>'<span>'+x+'</span>').join('')
+$('.full').innerHTML+=icon(6)
+function shift(n){
+ const y=selected.getUTCFullYear(),m=selected.getUTCMonth()+n
+ render(new Date(Date.UTC(y,m,Math.min(selected.getUTCDate(),new Date(Date.UTC(y,m+1,0)).getUTCDate()))))
+}
+const title=document.createElement('b')
+$('#months').append(button(7,'上个月',()=>shift(-1)),title,button(8,'下个月',()=>shift(1)))
+$('#step').append(button(7,'前一天',()=>render(add(selected,-1))),button(8,'后一天',()=>render(add(selected,1))))
+$('#today').onclick=()=>render(today())
+function render(d,focus=false){
+ dismiss()
+ selected=d
+ const y=d.getUTCFullYear(),m=d.getUTCMonth(),key=iso(d),now=today()
+ $('time').textContent=now.getUTCFullYear()+'年'+mm(now)+'　'+weekday(now)
+ title.textContent=y+' 年 '+(m+1)+' 月'
+ $('#date').textContent=mm(d)+' · '+weekday(d)
+ const first=new Date(Date.UTC(y,m,1)),offset=(first.getUTCDay()+6)%7
+ const count=offset+new Date(Date.UTC(y,m+1,0)).getUTCDate()>35?42:35
+ $('#days').replaceChildren()
+ for(let i=0;i<count;i++){
+  const day=add(first,i-offset),k=iso(day),b=document.createElement('button')
+  b.className=(day.getUTCMonth()===m?'':'off ')
+  b.setAttribute('aria-label',k+(records.has(k)?' 有公开安排':''))
+  b.setAttribute('aria-pressed',k===key)
+  if(k===iso(now))b.setAttribute('aria-current','date')
+  b.tabIndex=k===key?0:-1
+  b.innerHTML='<span>'+day.getUTCDate()+'</span>'
+  const items=records.get(k)||[]
+  if(items.length){
+   b.setAttribute('aria-label',k+' '+items.map(e=>e.title).join(' · '))
+   attachDetails(b,items)
+   for(const row of items){
+    const bar=textNode('strong',row.title.replace(/^\d{4}年/,'')||row.title)
+    bar.className='schedule-bar'+(day.getUTCDate()%2?' teal':'')
+    bar.dataset.short=bar.textContent.replace(/^个人(?=.{4})/,'').replace(/(提交|截止)$/,'').replace(/^(.{2})园费用(.{2})$/,'$1$2')
+    const label=textNode('i',bar.textContent)
+    label.className='bar-label'
+    bar.replaceChildren(portrait(row),label)
+    b.append(bar)
+   }
+  }
+  b.onclick=()=>render(day,true)
+  $('#days').append(b)
+ }
+ if(focus)$('#days [tabindex="0"]').focus({preventScroll:true})
+
+
+ drawEvents()
+}
+$('#days').onkeydown=e=>{
+ const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]
+ if(n){e.preventDefault();render(add(selected,n),true)}
+}
+render(selected)
+ syncCalendar()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncCalendar()})
+ setInterval(()=>{if(!document.hidden)syncCalendar()},60000)
+let stamp=iso(today())
+setInterval(()=>{if(stamp!==iso(today())){render(iso(selected)===stamp?today():selected);stamp=iso(today())}},30000)
+</script></html>
+
+
+
+
+
+

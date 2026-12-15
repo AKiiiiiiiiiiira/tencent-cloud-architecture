@@ -1,0 +1,31 @@
+services:
+  briefdb:
+    image: postgres:15-alpine
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: archbrief
+      POSTGRES_DB: archbrief
+      POSTGRES_PASSWORD_FILE: /run/brief-password
+    volumes:
+      - /srv/archbrief/pgdata:/var/lib/postgresql/data
+      - /srv/archbrief/pg-password:/run/brief-password:ro
+      - /var/backups/archbrief/daily:/backups
+      - /srv/archbrief/backup.sh:/backup.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "archbrief"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  collector:
+    image: archbrief:REVISION
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 650m
+    depends_on:
+      briefdb:
+        condition: service_healthy
+    volumes:
+      - /srv/archbrief/app-password:/run/brief-password:ro
+      - /var/lib/archbrief:/var/lib/archbrief
+      - /opt/archbrief/translate-en_zh-1_9:/opt/archbrief/translate-en_zh-1_9:ro

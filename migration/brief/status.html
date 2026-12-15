@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情报中心 · 采集记录</title>
+<style>body{font:16px/1.6 sans-serif;color:#183f34;max-width:900px;margin:5% auto;padding:16px}table{border-collapse:collapse;width:100%}td,th{padding:12px;text-align:left;border-bottom:1px solid #ccc}</style>
+<h1>采集记录</h1><p>北京时间 · 计数包括重复命中，公开页按标题去重。</p>
+<h2>来源健康与覆盖</h2>
+<p>近 7 天按实际执行次数统计。公开列为近 30 天去重后条数，有字段列仅统计已提取详情的项目。零条也可能是正常运行。</p>
+<div style="overflow:auto"><table><thead><tr><th>来源</th><th>本轮</th><th>成功/执行</th><th>上次成功</th><th>公开</th><th>今日新增</th><th>有字段</th></tr></thead><tbody id="health"></tbody></table></div>
+<h2>最近执行</h2>
+<table><thead><tr><th>执行时间</th><th>来源</th><th>状态与条数</th></tr></thead><tbody id="runs"></tbody></table>
+<script>
+fetch('status.json').then(r=>r.json()).then(rows=>{
+  for(const row of rows) {
+    const tr=document.querySelector('#runs').insertRow();
+    for(const value of row) tr.insertCell().textContent=value;
+  }
+});
+fetch('quality.json').then(r=>r.json()).then(rows=>{
+  for(const row of rows){
+    const tr=document.querySelector('#health').insertRow();
+    if(row[1]!=='完成') tr.style.color='#a13520';
+    for(const v of row) tr.insertCell().textContent=v;
+  }
+}).catch(()=>document.querySelector('#health').textContent='暂无统计数据');
+</script></html>

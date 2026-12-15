@@ -1,0 +1,42 @@
+services:
+  analytics:
+    image: ghcr.io/umami-software/umami:3.5.1
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:18083:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:DBPASS@statsdb:5432/umami
+      APP_SECRET: APPKEY
+      TWO_FACTOR_ENCRYPTION_KEY: TWOFAKEY
+      DISABLE_TELEMETRY: "1"
+      CLIENT_IP_HEADER: X-Real-IP
+      DISABLE_UPDATES: "1"
+    mem_limit: 640m
+    depends_on:
+      statsdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL","curl -fsS http://127.0.0.1:3000/api/heartbeat"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+  statsdb:
+    image: postgres:15-alpine
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: DBPASS
+      POSTGRES_DB: umami
+    volumes:
+      - studio-umami-db:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  studio-umami-db: {}

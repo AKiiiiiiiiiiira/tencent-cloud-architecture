@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部门 Studio 日历</title><link rel="stylesheet" href="style.css">
+<body>
+<header><h1><span class="mark" aria-hidden="true">S.</span>部门 Studio 日历</h1><a href="/">返回首页 ↗</a></header>
+<nav><button aria-pressed="true" id="daily">日常日历</button><button aria-pressed="false" id="project">项目日历</button></nav>
+<main>
+<section aria-label="月历">
+<div class="toolbar"><h2 id="month" aria-live="polite"></h2>
+<button id="prev" aria-label="上个月">‹</button><button id="today">今天</button><button id="next" aria-label="下个月">›</button></div>
+<div class="week"></div><div id="days"></div>
+</section>
+<aside><small>当日安排</small><h2 id="date"></h2><div id="agenda" aria-live="polite"></div></aside>
+</main>
+<section id="placeholder" hidden><h2>项目日历</h2>暂未开放</section>
+<footer>北京时间 · UTC+8</footer>
+<div id="preview" hidden></div>
+<dialog aria-labelledby="title"><button id="close" aria-label="关闭">×</button><div id="info"></div></dialog>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+while read -r old rev ref; do
+  [[ "$ref" == refs/heads/main ]] || continue
+  if git cat-file -e "$old^{commit}" 2>/dev/null && git diff --quiet "$old" "$rev" -- '*.py' '*.html' tests Dockerfile compose.yaml deploy.php backup.sh; then
+    echo 'No runtime changes'
+    continue
+  fi
+  exec 9>hooks/deploy.lock
+  flock 9
+  [[ "$rev" == "$(git rev-parse main)" ]] || continue
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  git archive "$rev" | tar -x -C "$work"
+  cd "$work"
+  sudo -n docker build -t "archbrief:$rev" .
+  sudo -n install -m 755 backup.sh /srv/archbrief/backup.sh
+  encoded=$(sed "s/REVISION/$rev/g" compose.yaml | base64 -w0)
+  sudo -n docker exec coolify php artisan tinker --execute="$(sed "s|COMPOSE64|$encoded|" deploy.php)"
+  echo "Coolify deployment queued $rev"
+done

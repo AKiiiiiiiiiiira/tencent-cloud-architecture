@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>建筑设计情报中心</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f0;color:#182e28;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1060px;margin:auto;padding:32px 5vw 80px}
+header,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #b9c9c0;padding-bottom:14px}
+h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.04em;margin:36px 0 10px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+p,small,header{font-size:14px;color:#50655e}
+nav{margin:28px 0 16px}
+input,button,select{font:inherit;color:inherit;background:white;padding:8px 14px;border:1px solid #c6d2cb;border-radius:6px;max-width:100%}
+button,select{cursor:pointer}
+button[aria-pressed=true]{background:#183f34;color:white}
+input{flex:1;min-width:160px}
+article{border-top:1px solid #ced9d2;padding:20px 0}
+article a{display:block;font-size:18px;font-weight:600;margin:5px 0}
+article p{margin:4px 0}
+strong{color:#995432;margin-right:12px}
+#warning{color:#9c431d}
+#count{margin-top:24px}
+#digest{background:#163f36;color:#f7faf6;padding:22px 26px;border-radius:10px;margin-top:22px}
+#digest h2{margin:0;font-size:21px}
+#digest p{color:#c8e1d6;margin:6px 0 14px}
+#digest a{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:9px 0;border-top:1px solid #ffffff30}
+#digest small{color:#f3cda2}
+#digest span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article,summary{overflow-wrap:anywhere}
+summary{cursor:pointer;color:#995432}
+details{margin-top:8px}
+details a{font-size:14px;font-weight:400}
+article b{color:#935129;font-size:14px}
+section select{flex:1;min-width:135px}
+section input{flex:2}
+@media(max-width:640px){main{padding-top:16px}h1{margin-top:20px}#digest{padding:15px}#digest a{grid-template-columns:5em 1fr;font-size:14px}#digest span{white-space:normal}section input{flex-basis:100%}nav{gap:6px}button{padding:7px 10px}}
+</style>
+<main>
+<header><a href="/">← 返回首页</a><span id="stamp">正在读取情报…</span></header>
+<h1>建筑设计情报中心</h1>
+<p>近 30 天的公开线索 · 每天北京时间 07:00、12:00、18:00 采集。状态按采集时刻推算，国际日期未换算时区。资质与截止时间请核对原公告。</p>
+<p id="warning" role="status"></p>
+<aside id="digest" hidden></aside>
+<nav aria-label="资讯分类"></nav>
+<section>
+<input type="search" placeholder="搜索项目、地区、来源" aria-label="搜索">
+<select id="region" aria-label="地区"><option value="">全部地区</option><option value="delta">仅沪苏浙皖</option></select>
+<select id="type" aria-label="项目类型"><option value="">全部项目类型</option></select>
+<select id="state" aria-label="项目状态"><option value="">全部状态</option></select>
+<select id="flag" aria-label="动态"><option value="">全部动态</option><option value="new">当日新增</option><option value="changed">公告变更及关联</option><option value="next">有后续截止日期</option></select>
+<select id="order" aria-label="排序"><option>长三角优先</option><option>最新发布</option><option>最近截止</option></select>
+<button id="reset">重置</button>
+</section>
+<p id="count" aria-live="polite"></p>
+<div id="list"></div>
+</main>
+<script>
+const find = selector => document.querySelector(selector);
+const priority = row => ['上海','江苏','浙江','安徽'].includes(row.region);
+let kind = '全部';
+let items = [];
+function append(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+function outbound(parent,title,url){
+  const link=append(parent,'a',title);
+  link.href=url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+function overview(data){
+  const box=find('#digest'), d=data.digest;
+  if(!d) return;
+  box.hidden=false;
+  append(box,'h2','每日重点 · '+d.day);
+  append(box,'p','当日新增 '+d.added+' 条　近 30 天长三角招标与竞赛 '+d.local+' 条　公告动态 '+d.updates+' 条');
+  for(const h of d.highlights){
+    const row=items.find(r=>r.url===h.url);
+    if(!row) continue;
+    const link=outbound(box,'',row.url);
+    append(link,'small',h.label);
+    append(link,'span',(h.label==='最近截止' && row.next ? row.next[0]+' '+row.next[1]+' · ':'')+(row.zh||row.title)+' ↗');
+    link.title=link.textContent;
+  }
+}
+function draw() {
+  const term = find('input').value.trim().toLowerCase();
+  const order = find('#order').selectedIndex;
+  const region=find('#region').value,type=find('#type').value,flag=find('#flag').value;
+  const rows = items.filter(row =>
+    (kind === '全部' || kind === row.kind) &&
+    (!region || (region==='delta'?priority(row):row.region===region)) &&
+    (!type || row.types?.includes(type)) && (!flag || row[flag]) &&
+    (!find('#state').value || row.state===find('#state').value) &&
+    [row.title,row.zh,row.region,row.source,...(row.types||[]),...Object.values(row.facts||{})].join(' ').toLowerCase().includes(term)
+  );
+  rows.sort((a,b) => (order === 0 && priority(b)-priority(a)) ||
+    (order===2 && (a.next?.[0]||'9999').localeCompare(b.next?.[0]||'9999')) || b.date.localeCompare(a.date));
+  find('#count').textContent = rows.length ? '共 '+rows.length+' 条' : '当前筛选下没有匹配的情报';
+  const list = find('#list');
+  list.replaceChildren();
+  for (const row of rows) {
+    const card = append(list,'article','');
+    append(card,'strong',row.kind);
+    append(card,'small',[row.region,row.date,row.source,...(row.types||[])].filter(Boolean).join(' · '));
+    outbound(card,(row.zh || row.title)+' ↗',row.url);
+    const labels=[row.new?'当日新增':'',row.state==='待核实'?'':row.state,row.notice && !row.state?.includes(row.notice)?row.notice:''].filter(Boolean);
+    if(labels.length) append(card,'b',labels.join(' · '));
+    if (row.zh) append(card,'p','英文原题 · '+row.title);
+    const facts = Object.entries(row.facts || {});
+    if (facts.length) append(card,'p',facts.map(([key,value]) => key+' '+value).join('　·　'));
+    if(row.history?.length || row.related?.length){
+      const panel=append(card,'details','');
+      append(panel,'summary','查看变更与关联公告');
+      for(const log of row.history) append(panel,'p',log.day+' · '+log.field+'　'+log.was+' → '+log.now);
+      for(const r of row.related) outbound(panel,r.date+' · '+r.source+' · '+r.title+' ↗',r.url);
+    }
+  }
+}
+for (const name of ['全部','招标','竞赛','前沿']) {
+  const button = append(find('nav'),'button',name);
+  button.setAttribute('aria-pressed',name === kind);
+  button.onclick = () => {
+    kind = name;
+    for (const other of document.querySelectorAll('nav button')) other.setAttribute('aria-pressed',other === button);
+    draw();
+  };
+}
+find('input').oninput = draw;
+for(const s of document.querySelectorAll('select')) s.onchange=draw;
+find('#reset').onclick=()=>{
+  find('input').value='';
+  for(const s of document.querySelectorAll('select')) s.selectedIndex=0;
+  find('nav button').click();
+};
+fetch('news.json',{cache:'no-store'}).then(response => response.json()).then(data => {
+  items = data.items;
+  for(const [id,values] of [['#region',items.map(i=>i.region)],['#type',items.flatMap(i=>i.types||[])],['#state',items.map(i=>i.state)]]){
+    for(const v of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))) append(find(id),'option',v);
+  }
+  overview(data);
+  find('#stamp').textContent = '最近采集 '+data.updated+' 北京时间';
+  if (data.failed.length) find('#warning').textContent = '本次未完整更新 · '+data.failed.join('、');
+  draw();
+}).catch(() => find('#stamp').textContent = '情报暂时无法读取，请稍后刷新');
+</script>
+</html>
